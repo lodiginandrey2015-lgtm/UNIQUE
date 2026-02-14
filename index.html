@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNIQUE | Лимитированная серия</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #0d0d0d;
+            --secondary: #f5f5f5;
+            --accent: #ff6b6b;
+            --light: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--primary);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* Анимации */
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        .slide-up {
+            opacity: 0;
+            animation: slideUp 0.8s ease-out forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        /* Кастомные стили */
+        .hero-container {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 2rem;
+        }
+        
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, #fff, #ccc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            opacity: 0.8;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--light);
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--light);
+            border: 1px solid var(--light);
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--light), transparent);
+            margin-bottom: 0.5rem;
+        }
+        
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .section {
+            padding: 6rem 0;
+        }
+        
+        .section-title {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+        }
+        
+        .collections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        
+        .collection-card {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            height: 450px;
+            transition: var(--transition);
+            background: #1a1a1a;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .collection-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        
+        .collection-card:hover .collection-image {
+            transform: scale(1.08);
+        }
+        
+        .collection-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem;
+            background: linear-gradient(to top, rgba(13,13,13,0.95), transparent);
+        }
+        
+        .collection-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.25rem;
+        }
+
+        .footer {
+            background: #050505;
+            padding: 4rem 0 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .social-link {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            transition: var(--transition);
+        }
+        
+        .social-link:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .coming-soon {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero-container">
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-content">
+            <div class="container">
+                <div class="hero-text fade-in">
+                    <h1 class="hero-title">UNIQUE</h1>
+                    <p class="hero-subtitle">Твое самовыражение через исключительные оттенки и безупречный крой. Будь собой — будь UNIQUE.</p>
+                    <div class="hero-buttons flex gap-4">
+                        <a href="#collections" class="btn">Выбрать цвет</a>
+                        <a href="#showcase" class="btn btn-outline">3D Вид</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="scroll-line"></div>
+            <div class="scroll-text">Листайте вниз</div>
+        </div>
+    </section>
+
+    <section id="collections" class="section">
+        <div class="container">
+            <h2 class="section-title slide-up">ДОСТУПНЫЕ ЦВЕТА</h2>
+            <div class="collections-grid">
+                
+                <div class="collection-card slide-up delay-1">
+                    <img src="1.jpg" alt="Солнечное затмение" class="collection-image">
+                    <div class="collection-overlay">
+                        <h3 class="collection-title">Солнечное затмение</h3>
+                        <p class="opacity-70">Amber Gradient</p>
+                    </div>
+                </div>
+
+                <div class="collection-card slide-up delay-2">
+                    <img src="2.jpg" alt="Ледяной горизонт" class="collection-image">
+                    <div class="collection-overlay">
+                        <h3 class="collection-title">Ледяной горизонт</h3>
+                        <p class="opacity-70">Azure Fade</p>
+                    </div>
+                </div>
+
+                <div class="collection-card slide-up delay-3">
+                    <img src="3.jpg" alt="Цифровой призрак" class="collection-image">
+                    <div class="collection-overlay">
+                        <h3 class="collection-title">Цифровой призрак</h3>
+                        <p class="opacity-70">White Glitch Core</p>
+                    </div>
+                </div>
+
+                <div class="collection-card slide-up delay-4">
+                    <img src="4.jpg" alt="Код пустоты" class="collection-image">
+                    <div class="collection-overlay">
+                        <h3 class="collection-title">Код пустоты</h3>
+                        <p class="opacity-70">Obsidian Glitch</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="showcase" class="section">
+        <div class="container">
+            <h2 class="section-title slide-up">3D ДЕТАЛИ</h2>
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="showcase-info slide-up delay-1">
+                    <h3 class="text-3xl font-bold mb-6 uppercase">Качество в каждом пикселе</h3>
+                    <p class="text-lg opacity-80 mb-6">Мы используем хлопок высшего качества плотностью 240г/м². Вращайте модель, чтобы оценить текстуру ткани и посадку наших оверсайз моделей.</p>
+                    <button id="animate-btn" class="btn">Посмотреть в движении</button>
+                </div>
+                <div class="showcase-visual slide-up delay-2">
+                    <canvas id="showcase-canvas" style="width: 100%; height: 450px; border-radius: 15px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3 class="text-2xl font-bold mb-4">UNIQUE</h3>
+                    <p class="opacity-60">Бренд для тех, кто ценит уникальность в простоте. Мы создаем вещи, которые говорят за вас.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+                        <a href="#" class="social-link" title="VK"><i class="fab fa-vk"></i></a>
+                        <a href="#" class="social-link" title="Pinterest"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3 class="font-bold mb-6 uppercase border-b border-white/10 pb-2">Навигация</h3>
+                    <ul class="space-y-3 opacity-70">
+                        <li><a href="#" class="hover:text-accent transition">Главная</a></li>
+                        <li><a href="#collections" class="hover:text-accent transition">Цвета</a></li>
+                        <li><a href="#showcase" class="hover:text-accent transition">3D Обзор</a></li>
+                        <li><a href="#" class="hover:text-accent transition">О бренде</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3 class="font-bold mb-6 uppercase border-b border-white/10 pb-2">Категории</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-accent transition">Футболки</a></li>
+                        <li class="coming-soon">Худи (скоро)</li>
+                        <li class="coming-soon">Аксессуары (скоро)</li>
+                        <li class="coming-soon">Обувь (скоро)</li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3 class="font-bold mb-6 uppercase border-b border-white/10 pb-2">Контакты</h3>
+                    <ul class="space-y-4 opacity-70">
+                        <li><i class="fas fa-envelope mr-2"></i> uniquebrand@gmail.com</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> г. Москва</li>
+                        <li><i class="fas fa-clock mr-2"></i> 10:00 - 22:00</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center pt-8 border-t border-white/5 opacity-40 text-sm">
+                <p>&copy; 2026 UNIQUE. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = "1";
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.slide-up, .fade-in').forEach(el => {
+                observer.observe(el);
+            });
+
+            const animateBtn = document.getElementById('animate-btn');
+            if(animateBtn) {
+                animateBtn.addEventListener('click', () => alert('Демонстрация кроя UNIQUE запущена!'));
+            }
+        });
+
+        // --- Three.js Hero ---
+        const heroCanvas = document.getElementById('hero-canvas');
+        const heroScene = new THREE.Scene();
+        const heroCamera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const heroRenderer = new THREE.WebGLRenderer({ canvas: heroCanvas, alpha: true, antialias: true });
+        heroRenderer.setSize(window.innerWidth, window.innerHeight);
+        const geometry = new THREE.IcosahedronGeometry(2, 1);
+        const material = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.2 });
+        const sphere = new THREE.Mesh(geometry, material);
+        heroScene.add(sphere);
+        heroCamera.position.z = 5;
+        function animateHero() {
+            requestAnimationFrame(animateHero);
+            sphere.rotation.x += 0.001;
+            sphere.rotation.y += 0.003;
+            heroRenderer.render(heroScene, heroCamera);
+        }
+        animateHero();
+
+        // --- Three.js Showcase ---
+        const scCanvas = document.getElementById('showcase-canvas');
+        const scScene = new THREE.Scene();
+        const scCamera = new THREE.PerspectiveCamera(75, scCanvas.clientWidth / scCanvas.clientHeight, 0.1, 1000);
+        const scRenderer = new THREE.WebGLRenderer({ canvas: scCanvas, alpha: true, antialias: true });
+        scRenderer.setSize(scCanvas.clientWidth, scCanvas.clientHeight);
+        const light = new THREE.DirectionalLight(0xffffff, 1);
+        light.position.set(2, 2, 5);
+        scScene.add(light);
+        scScene.add(new THREE.AmbientLight(0xffffff, 0.5));
+        const shirtGeo = new THREE.BoxGeometry(1.5, 2, 0.5);
+        const shirtMat = new THREE.MeshStandardMaterial({ color: 0xff6b6b });
+        const shirt = new THREE.Mesh(shirtGeo, shirtMat);
+        scScene.add(shirt);
+        scCamera.position.z = 4;
+        function animateSc() {
+            requestAnimationFrame(animateSc);
+            shirt.rotation.y += 0.01;
+            scRenderer.render(scScene, scCamera);
+        }
+        animateSc();
+
+        window.addEventListener('resize', () => {
+            heroCamera.aspect = window.innerWidth / window.innerHeight;
+            heroCamera.updateProjectionMatrix();
+            heroRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
